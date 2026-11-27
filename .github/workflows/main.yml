@@ -1,0 +1,35 @@
+
+name: Build UPAZILA EXPRESS APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -o UPAZILA-EXPRESS-OneClick-APK-Build.zip -d package
+          unzip -o package/upazila-oneclick/upazila-android-source.zip -d .
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        working-directory: upazila-android
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UPAZILA-EXPRESS-APK
+          path: upazila-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
